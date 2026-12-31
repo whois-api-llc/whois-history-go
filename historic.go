@@ -99,7 +99,7 @@ func (service *historicServiceOp) request(ctx context.Context, purchase bool, na
 	}
 
 	if respErr != nil {
-		return nil, resp, err
+		return nil, resp, respErr
 	}
 
 	return &response, resp, nil
