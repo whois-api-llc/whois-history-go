@@ -21,7 +21,7 @@ func HistoricWhoisPreview(apiKey string) {
 	)
 	if err != nil {
 		// Handle error message returned by server
-		var apiErr *whoishistory.ErrorMessage
+		var apiErr whoishistory.ErrorMessage
 		if errors.As(err, &apiErr) {
 			log.Println(apiErr.Code)
 			log.Println(apiErr.Message)
@@ -45,7 +45,7 @@ func HistoricWhoisPurchase(apiKey string) {
 	)
 	if err != nil {
 		// Handle error message returned by server
-		var apiErr *whoishistory.ErrorMessage
+		var apiErr whoishistory.ErrorMessage
 		if errors.As(err, &apiErr) {
 			log.Println(apiErr.Code)
 			log.Println(apiErr.Message)
