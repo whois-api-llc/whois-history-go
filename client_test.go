@@ -2,6 +2,7 @@ package whoishistory
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -184,5 +185,28 @@ func TestAPI_HistoricPurchase(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// An error status is an error, also when the body doesn't say what went wrong.
+func TestAPI_HistoricErrorStatus(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+	serverURL, err := url.Parse(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewClient(apiKey, ClientParams{HistoricBaseURL: serverURL})
+
+	_, _, purchaseErr := client.Purchase(context.Background(), "example.com")
+	_, _, previewErr := client.Preview(context.Background(), "example.com")
+	for _, err := range []error{purchaseErr, previewErr} {
+		var response ErrorResponse
+		if !errors.As(err, &response) || response.Response.StatusCode != http.StatusBadGateway {
+			t.Errorf("error = %v, want the status code 502", err)
+		}
 	}
 }
