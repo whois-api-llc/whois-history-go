@@ -3,9 +3,16 @@ package whoishistory
 import (
 	"encoding/json"
 	"testing"
+	"time"
 )
 
 func TestTime(t *testing.T) {
+	// Go words this error differently from version to version.
+	_, zoneErr := time.Parse("2006-01-02T15:04:05-07:00", "2006-01-02T15:04:05Z08:00")
+	if zoneErr == nil {
+		t.Fatal("time.Parse accepts a time zone it should not")
+	}
+
 	tests := []struct {
 		name   string
 		decErr string
@@ -23,7 +30,7 @@ func TestTime(t *testing.T) {
 		},
 		{
 			name:   `"2006-01-02T15:04:05Z08:00"`,
-			decErr: `parsing time "2006-01-02T15:04:05Z08:00" as "2006-01-02T15:04:05-07:00": cannot parse "" as "-07:00"`,
+			decErr: zoneErr.Error(),
 			encErr: "",
 		},
 		{
